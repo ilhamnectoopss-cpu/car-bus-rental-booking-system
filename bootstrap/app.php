@@ -4,6 +4,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -17,9 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // Redirect pengguna yang belum login ke halaman login admin
-        $middleware->redirectGuestsTo(
-            fn (Request $request) => route('admin.login')
-        );
+        $middleware->redirectGuestsTo(function (Request $request) {
+            return Route::has('admin.login')
+                ? route('admin.login')
+                : url('/admin/login');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

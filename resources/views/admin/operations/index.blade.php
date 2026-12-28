@@ -1,424 +1,363 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Operasional Admin | Rent-in</title>
-
+    <title>Operasional Pemesanan &amp; Pembayaran - Admin</title>
     <style>
+        html {
+            font-size: 16px;
+        }
         * {
             box-sizing: border-box;
         }
-
         body {
             font-family: Arial, sans-serif;
-            background: #f4f5f7;
-            color: #222;
-            margin: 0;
-            padding: 25px;
+            font-size: 14px;
+            line-height: 1.45;
+            margin: 24px;
+            background: #f5f7fa;
+            color: #1f2937;
         }
-
         .container {
-            max-width: 1200px;
-            margin: auto;
-        }
-
-        .header, .section {
-            background: white;
+            max-width: 1140px;
+            margin: 0 auto;
+            background: #ffffff;
             padding: 24px;
-            border-radius: 10px;
-            margin-bottom: 25px;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
         }
-
-        .header a {
-            color: #333;
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 16px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+        .nav-links a {
+            padding: 6px 10px;
+            border-radius: 5px;
+            color: #2563eb;
             text-decoration: none;
+            font-size: 13px;
+            background: #eff6ff;
         }
-
-        .table-wrapper {
-            overflow-x: auto;
+        .nav-links a.active {
+            background: #2563eb;
+            color: #ffffff;
+            font-weight: bold;
         }
-
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .page-header h1 {
+            margin: 0;
+            font-size: 24px;
+            color: #111827;
+        }
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 750px;
+            margin-top: 10px;
         }
-
         th, td {
-            padding: 13px;
-            border-bottom: 1px solid #eee;
+            border: 1px solid #e5e7eb;
+            padding: 8px 10px;
             text-align: left;
-            font-size: 14px;
+            font-size: 13px;
+            vertical-align: top;
         }
-
         th {
-            background: #f8f8f8;
+            background: #f3f4f6;
+            color: #111827;
         }
-
-        button, select {
-            padding: 9px 12px;
-            border-radius: 5px;
-            border: 1px solid #ddd;
-        }
-
-        button {
-            background: #222;
-            color: white;
-            cursor: pointer;
-        }
-
-        button:hover {
-            opacity: 0.85;
-        }
-
-        .success {
-            background: #e7f7ed;
-            color: #176b36;
-            padding: 12px;
-            margin-bottom: 20px;
+        .alert-success {
+            background: #ecfdf5;
+            border: 1px solid #34d399;
+            color: #065f46;
+            padding: 10px 12px;
             border-radius: 6px;
-        }
-
-        .error {
-            color: #c62828;
+            margin-bottom: 14px;
             font-size: 13px;
         }
-
-        form {
-            margin: 0;
-        }
-
-        .action-form {
-            display: flex;
-            gap: 7px;
-            align-items: center;
-        }
-
-        .pagination {
-            margin-top: 15px;
-        }
-
-        /* Tampilan pesan WhatsApp */
-        .whatsapp-box {
-            background: #f0faf3;
-            border: 1px solid #b8e2c4;
-            padding: 18px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-
-        .whatsapp-box h3 {
-            margin-top: 0;
-            color: #176b36;
-        }
-
-        .whatsapp-message {
-            background: white;
-            padding: 15px;
+        .alert-error {
+            background: #fef2f2;
+            border: 1px solid #f87171;
+            color: #991b1b;
+            padding: 10px 12px;
             border-radius: 6px;
-            line-height: 1.6;
+            margin-bottom: 14px;
+            font-size: 13px;
+        }
+        .wa-box {
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            color: #14532d;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
             white-space: pre-line;
-            overflow-wrap: anywhere;
+            font-size: 13px;
         }
-
-        .copy-button {
-            margin-top: 12px;
-            background: #176b36;
+        .btn {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 12px;
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
         }
-
-        @media (max-width: 600px) {
-            body {
-                padding: 12px;
-            }
-
-            .section, .header {
-                padding: 15px;
-            }
+        .btn-md {
+            padding: 8px 14px;
+            font-size: 13px;
+        }
+        .btn-primary {
+            background: #2563eb;
+            color: #ffffff;
+        }
+        .btn-success {
+            background: #16a34a;
+            color: #ffffff;
+        }
+        .btn-secondary {
+            background: #374151;
+            color: #ffffff;
+        }
+        select {
+            padding: 5px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .inline-form {
+            display: inline-flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: nowrap;
         }
     </style>
 </head>
-
 <body>
-
 <div class="container">
-
-    {{-- HEADER --}}
-    <div class="header">
-        <h1>Operasional Admin Rent-in</h1>
-
-        <a href="{{ route('admin.dashboard') }}">
-            &larr; Kembali ke Dashboard
-        </a>
+    <div class="top-bar">
+        <div class="nav-links">
+            <a href="{{ route('admin.operations.index') }}" class="active">Operasional</a>
+            <a href="{{ route('admin.vehicles.index') }}">Kendaraan</a>
+            <a href="{{ route('admin.schedules.index') }}">Jadwal &amp; Kursi</a>
+            <a href="{{ route('admin.reports.index') }}">Laporan</a>
+            <a href="{{ route('admin.whatsapp-templates.index') }}">Template WA</a>
+        </div>
+        <form action="{{ route('admin.logout') }}" method="POST" style="display:inline;">
+            @csrf
+            <button type="submit" class="btn btn-md btn-secondary">Keluar</button>
+        </form>
     </div>
 
-    {{-- PESAN SUKSES --}}
+    <div class="page-header">
+        <h1>Operasional Pemesanan &amp; Verifikasi Pembayaran</h1>
+    </div>
+
     @if (session('success'))
-        <div class="success">
-            {{ session('success') }}
-        </div>
+        <div class="alert-success">{{ session('success') }}</div>
     @endif
 
-    {{-- PESAN ERROR --}}
     @if ($errors->any())
-        <div class="error">
-            @foreach ($errors->all() as $error)
-                <p>{{ $error }}</p>
-            @endforeach
+        <div class="alert-error">
+            <ul style="margin: 0 0 0 18px;">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
         </div>
     @endif
 
-    {{-- PESAN WHATSAPP --}}
     @if (session('whatsapp_message'))
-        <div class="whatsapp-box">
-
-            <h3>Pesan WhatsApp Konfirmasi</h3>
-
-            <p>
-                Pesan berikut dibuat berdasarkan template
-                WhatsApp yang tersimpan di database.
-            </p>
-
-            <div
-                class="whatsapp-message"
-                id="whatsappMessage"
-            >{{ session('whatsapp_message') }}</div>
-
-            <button
-                type="button"
-                class="copy-button"
-                onclick="copyWhatsAppMessage()"
-            >
-                Salin Pesan WhatsApp
-            </button>
-
+        <div class="wa-box">
+            <strong>Pesan Konfirmasi WhatsApp Siap Dikirim:</strong>
+            <div id="waMessageText" style="margin-top: 6px;">{{ session('whatsapp_message') }}</div>
+            <div style="margin-top: 8px;">
+                <button type="button" class="btn btn-secondary" onclick="copyWaMessage()">Salin Pesan</button>
+            </div>
         </div>
     @endif
 
-    {{-- VERIFIKASI PEMBAYARAN --}}
-    <div class="section">
+    <h3 style="margin: 0 0 8px;">Daftar Pembayaran</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Kode Booking</th>
+                <th>Pelanggan / WA</th>
+                <th>Nominal</th>
+                <th>Bukti</th>
+                <th>Status Bayar</th>
+                <th>Aksi Verifikasi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($payments as $payment)
+                @php
+                    $booking = $payment->booking;
+                    $rawWa = preg_replace('/\D+/', '', (string) optional($booking)->whatsapp_number);
+                    if (str_starts_with($rawWa, '0')) {
+                        $rawWa = '62' . substr($rawWa, 1);
+                    } elseif (str_starts_with($rawWa, '8')) {
+                        $rawWa = '62' . $rawWa;
+                    }
+                    $paymentStatusLabels = [
+                        'pending' => 'Menunggu',
+                        'verified' => 'Terverifikasi',
+                        'rejected' => 'Ditolak',
+                    ];
+                    $paymentStatusText = $paymentStatusLabels[strtolower((string) $payment->status)] ?? ucfirst((string) $payment->status);
+                @endphp
+                <tr>
+                    <td>{{ optional($booking)->booking_code ?? '-' }}</td>
+                    <td>
+                        {{ optional($booking)->customer_name ?? '-' }}<br>
+                        <small>{{ optional($booking)->whatsapp_number ?? '-' }}</small>
+                        @if ($rawWa !== '')
+                            <br>
+                            <a href="https://wa.me/{{ $rawWa }}" target="_blank" rel="noopener noreferrer">Buka Chat WA</a>
+                        @endif
+                    </td>
+                    <td>Rp {{ number_format((float) $payment->amount, 0, ',', '.') }}</td>
+                    <td>
+                        @if ($payment->proof_path)
+                            <a href="{{ route('admin.payments.show-proof', $payment) }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Lihat Bukti</a>
+                        @else
+                            -
+                        @endif
+                    </td>
+                    <td>{{ $paymentStatusText }}</td>
+                    <td>
+                        @if ($payment->status === 'pending')
+                            <form action="{{ route('admin.payments.update-status', $payment) }}" method="POST" class="inline-form">
+                                @csrf
+                                @method('PATCH')
+                                <select name="status" required>
+                                    <option value="verified">Terverifikasi (Terima)</option>
+                                    <option value="rejected">Ditolak (Tolak)</option>
+                                </select>
+                                <button type="submit" class="btn btn-success">Proses</button>
+                            </form>
+                        @else
+                            Sudah diproses
+                        @endif
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="6">Belum ada data pembayaran.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
 
-        <h2>Verifikasi Pembayaran</h2>
-
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Kode Booking</th>
-                        <th>Pelanggan</th>
-                        <th>Jumlah</th>
-                        <th>Metode</th>
-                        <th>Status</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @forelse ($payments as $payment)
-                        <tr>
-
-                            <td>
-                                {{ $payment->booking->booking_code ?? '-' }}
-                            </td>
-
-                            <td>
-                                {{ $payment->booking->customer_name ?? '-' }}
-                            </td>
-
-                            <td>
-                                Rp {{ number_format((float) $payment->amount, 0, ',', '.') }}
-                            </td>
-
-                            <td>
-                                {{ $payment->payment_method }}
-                            </td>
-
-                            <td>
-                                {{ $payment->status }}
-                            </td>
-
-                            <td>
-                                @if ($payment->status === 'pending')
-                                    <form
-                                        class="action-form"
-                                        action="{{ route('admin.payments.update-status', $payment) }}"
-                                        method="POST"
-                                    >
-                                        @csrf
-                                        @method('PATCH')
-
-                                        <button
-                                            type="submit"
-                                            name="status"
-                                            value="verified"
-                                        >
-                                            Verifikasi
-                                        </button>
-
-                                        <button
-                                            type="submit"
-                                            name="status"
-                                            value="rejected"
-                                        >
-                                            Tolak
-                                        </button>
-                                    </form>
-                                @else
-                                    Sudah diproses
-                                @endif
-                            </td>
-
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6">
-                                Belum ada pembayaran.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        <div class="pagination">
-            {{ $payments->links() }}
-        </div>
-
+    <div style="margin-top: 10px;">
+        {{ $payments->links() }}
     </div>
 
-    {{-- PENGELOLAAN STATUS PERJALANAN --}}
-    <div class="section">
+    <h3 style="margin: 28px 0 8px;">Daftar Pemesanan &amp; Status Perjalanan</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Kode Booking</th>
+                <th>Pelanggan</th>
+                <th>Kendaraan</th>
+                <th>Tanggal</th>
+                <th>Total</th>
+                <th>Status Pemesanan</th>
+                <th>Status Perjalanan</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($bookings as $booking)
+                @php
+                    $tripOptions = [
+                        'not_started' => 'Belum Mulai',
+                        'ongoing' => 'Sedang Berjalan',
+                        'completed' => 'Selesai',
+                        'cancelled' => 'Dibatalkan',
+                    ];
+                    $bookingStatusLabels = [
+                        'confirmed' => 'Dikonfirmasi',
+                        'pending' => 'Menunggu',
+                        'cancelled' => 'Dibatalkan',
+                    ];
+                    $serviceTypeLabels = [
+                        'car' => 'Mobil',
+                        'bus' => 'Bus',
+                    ];
+                    $bookingStatusText = $bookingStatusLabels[strtolower((string) $booking->booking_status)] ?? ucfirst((string) $booking->booking_status);
+                    $serviceTypeText = $serviceTypeLabels[strtolower((string) $booking->service_type)] ?? strtoupper((string) $booking->service_type);
+                @endphp
+                <tr>
+                    <td>{{ $booking->booking_code }}</td>
+                    <td>
+                        {{ $booking->customer_name }}<br>
+                        <small>{{ $booking->whatsapp_number }}</small>
+                    </td>
+                    <td>{{ optional($booking->vehicle)->name ?? '-' }} ({{ $serviceTypeText }})</td>
+                    <td>
+                        {{ \Illuminate\Support\Carbon::parse($booking->rental_start_date)->format('d-m-Y') }}
+                        s/d
+                        {{ \Illuminate\Support\Carbon::parse($booking->rental_end_date)->format('d-m-Y') }}
+                    </td>
+                    <td>Rp {{ number_format((float) $booking->total_amount, 0, ',', '.') }}</td>
+                    <td>{{ $bookingStatusText }}</td>
+                    <td>
+                        <form action="{{ route('admin.bookings.update-trip-status', $booking) }}" method="POST" class="inline-form">
+                            @csrf
+                            @method('PATCH')
+                            <select name="trip_status" required>
+                                @foreach ($tripOptions as $tripValue => $tripLabel)
+                                    <option value="{{ $tripValue }}" @selected($booking->trip_status === $tripValue)>
+                                        {{ $tripLabel }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <button type="submit" class="btn btn-primary">Perbarui</button>
+                        </form>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="7">Belum ada data pemesanan.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
 
-        <h2>Pengelolaan Status Perjalanan</h2>
-
-        <div class="table-wrapper">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Kode Booking</th>
-                        <th>Pelanggan</th>
-                        <th>Kendaraan</th>
-                        <th>Status Booking</th>
-                        <th>Status Perjalanan</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @forelse ($bookings as $booking)
-                        <tr>
-
-                            <td>
-                                {{ $booking->booking_code }}
-                            </td>
-
-                            <td>
-                                {{ $booking->customer_name }}
-                            </td>
-
-                            <td>
-                                {{ $booking->vehicle->name ?? '-' }}
-                            </td>
-
-                            <td>
-                                {{ $booking->booking_status }}
-                            </td>
-
-                            <td>
-                                {{ $booking->trip_status }}
-                            </td>
-
-                            <td>
-                                @if ($booking->booking_status === 'confirmed')
-
-                                    <form
-                                        class="action-form"
-                                        action="{{ route('admin.bookings.update-trip-status', $booking) }}"
-                                        method="POST"
-                                    >
-                                        @csrf
-                                        @method('PATCH')
-
-                                        <select name="trip_status" required>
-
-                                            <option
-                                                value="not_started"
-                                                @selected($booking->trip_status === 'not_started')
-                                            >
-                                                Belum Dimulai
-                                            </option>
-
-                                            <option
-                                                value="ongoing"
-                                                @selected($booking->trip_status === 'ongoing')
-                                            >
-                                                Sedang Berlangsung
-                                            </option>
-
-                                            <option
-                                                value="completed"
-                                                @selected($booking->trip_status === 'completed')
-                                            >
-                                                Selesai
-                                            </option>
-
-                                            <option
-                                                value="cancelled"
-                                                @selected($booking->trip_status === 'cancelled')
-                                            >
-                                                Dibatalkan
-                                            </option>
-
-                                        </select>
-
-                                        <button type="submit">
-                                            Simpan
-                                        </button>
-
-                                    </form>
-
-                                @else
-                                    Menunggu konfirmasi booking
-                                @endif
-                            </td>
-
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6">
-                                Belum ada pemesanan.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        <div class="pagination">
-            {{ $bookings->links() }}
-        </div>
-
+    <div style="margin-top: 10px;">
+        {{ $bookings->links() }}
     </div>
-
 </div>
 
-{{-- JAVASCRIPT SALIN PESAN --}}
 <script>
-    function copyWhatsAppMessage() {
-        const message = document
-            .getElementById('whatsappMessage')
-            .innerText;
-
-        navigator.clipboard.writeText(message)
-            .then(() => {
-                alert('Pesan WhatsApp berhasil disalin!');
-            })
-            .catch(() => {
-                alert('Gagal menyalin pesan. Silakan salin secara manual.');
-            });
+    function copyWaMessage() {
+        const el = document.getElementById('waMessageText');
+        if (!el || !navigator.clipboard) return;
+        navigator.clipboard.writeText(el.innerText.trim());
     }
 </script>
-
 </body>
 </html>
+
+

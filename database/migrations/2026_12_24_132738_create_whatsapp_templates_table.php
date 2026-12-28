@@ -10,8 +10,8 @@ return new class extends Migration
     {
         Schema::create('whatsapp_templates', function (Blueprint $table) {
             $table->id();
-            $table->string('event_key')->unique();
-            $table->string('title');
+            $table->string('name', 120);
+            $table->string('event_key', 80)->unique();
             $table->text('message_body');
             $table->boolean('is_active')->default(true);
             $table->timestamps();

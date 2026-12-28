@@ -6,11 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class WhatsappTemplate extends Model
 {
-    protected $table = 'whatsapp_templates';
-
     protected $fillable = [
+        'name',
         'event_key',
-        'title',
         'message_body',
         'is_active',
     ];

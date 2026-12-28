@@ -1,86 +1,104 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-
-use App\Http\Controllers\BookingController;
-use App\Http\Controllers\PaymentController;
-
-use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OperationsController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\ScheduleController;
+use App\Http\Controllers\Admin\VehicleController;
+use App\Http\Controllers\Admin\WhatsappTemplateController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\PaymentController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
-
-// ==========================================
-// ROUTE CUSTOMER
-// ==========================================
+// Halaman & alur Customer (tanpa login)
+Route::get('/', [BookingController::class, 'create'])->name('customer.home');
+Route::get('/booking', [BookingController::class, 'create'])->name('customer.booking');
 
 Route::post('/bookings', [BookingController::class, 'store'])
-    ->middleware('throttle:5,1')
+    ->middleware('throttle:20,1')
     ->name('bookings.store');
 
-// Cek booking menggunakan kode dan WhatsApp.
-Route::post('/bookings/{bookingCode}/lookup', [
-    PaymentController::class,
-    'show'
-])
-    ->middleware('throttle:5,1')
-    ->name('bookings.lookup');
+Route::get('/bookings/check', function (Request $request) {
+    return view('customer.check', [
+        'prefillCode' => $request->query('booking_code', ''),
+    ]);
+})->name('bookings.check.form');
 
-// Mengirim pembayaran dan bukti transfer.
-Route::post('/bookings/{bookingCode}/payments', [
-    PaymentController::class,
-    'store'
-])
-    ->middleware('throttle:5,1')
+Route::post('/bookings/{bookingCode}/check', [PaymentController::class, 'show'])
+    ->middleware('throttle:30,1')
+    ->name('bookings.check');
+
+Route::post('/bookings/{bookingCode}/payments', [PaymentController::class, 'store'])
+    ->middleware('throttle:20,1')
     ->name('bookings.payments.store');
 
+// Autentikasi Admin
+Route::get('admin/login', function () {
+    return view('admin.login');
+})->name('admin.login');
 
-// ==========================================
-// ROUTE ADMIN
-// ==========================================
+Route::post('admin/login', function (Request $request) {
+    $credentials = $request->validate([
+        'email' => ['required', 'email'],
+        'password' => ['required', 'string'],
+    ]);
 
-Route::prefix('admin')->name('admin.')->group(function () {
+    if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        $request->session()->regenerate();
 
-    // LOGIN
-    Route::get('/login', [AuthController::class, 'showLogin'])
-        ->name('login');
+        return redirect()->intended(route('admin.operations.index'));
+    }
 
-    Route::post('/login', [AuthController::class, 'login'])
-        ->middleware('throttle:5,1')
-        ->name('login.submit');
+    return back()
+        ->withErrors(['email' => 'Email atau password tidak sesuai.'])
+        ->onlyInput('email');
+})->name('admin.login.submit');
 
+Route::post('admin/logout', function (Request $request) {
+    Auth::logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
 
-    // HALAMAN ADMIN
-    Route::middleware(['auth', 'admin'])->group(function () {
+    return redirect()->route('admin.login');
+})->name('admin.logout');
 
-        Route::get('/dashboard', [DashboardController::class, 'index'])
+// Panel Administrator
+Route::middleware(['auth', 'admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('dashboard', [DashboardController::class, 'index'])
             ->name('dashboard');
 
-        Route::get('/operations', [OperationsController::class, 'index'])
+        Route::get('operations', [OperationsController::class, 'index'])
             ->name('operations.index');
 
-        // Melihat bukti pembayaran secara privat.
-        Route::get('/payments/{payment}/proof', [
-            OperationsController::class,
-            'showPaymentProof'
-        ])->name('payments.show-proof');
+        Route::get('payments/{payment}/proof', [OperationsController::class, 'showPaymentProof'])
+            ->name('payments.show-proof');
 
-        // Verifikasi atau penolakan pembayaran.
-        Route::patch('/payments/{payment}/status', [
-            OperationsController::class,      
-            'updatePaymentStatus'
-        ])
-            ->middleware('throttle:10,1')
+        Route::patch('payments/{payment}/status', [OperationsController::class, 'updatePaymentStatus'])
             ->name('payments.update-status');
 
-        // Status perjalanan.
-        Route::patch('/bookings/{booking}/trip-status', [
-            OperationsController::class,
-            'updateTripStatus'
-        ])->name('bookings.update-trip-status');
+        Route::patch('bookings/{booking}/trip-status', [OperationsController::class, 'updateTripStatus'])
+            ->name('bookings.update-trip-status');
 
-        // Logout.
-        Route::post('/logout', [AuthController::class, 'logout'])
-            ->name('logout');
+        Route::resource('vehicles', VehicleController::class)
+            ->except(['show']);
+
+        Route::resource('schedules', ScheduleController::class)
+            ->except(['show']);
+
+        Route::post('schedules/{schedule}/seats', [ScheduleController::class, 'storeSeat'])
+            ->name('schedules.seats.store');
+
+        Route::delete('schedules/{schedule}/seats/{seat}', [ScheduleController::class, 'destroySeat'])
+            ->name('schedules.seats.destroy');
+
+        Route::get('reports', [ReportController::class, 'index'])
+            ->name('reports.index');
+
+        Route::resource('whatsapp-templates', WhatsappTemplateController::class)
+            ->except(['show']);
     });
-});

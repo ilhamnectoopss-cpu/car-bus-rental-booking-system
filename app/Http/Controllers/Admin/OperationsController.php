@@ -15,9 +15,6 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class OperationsController extends Controller
 {
-    /**
-     * Menampilkan daftar pembayaran dan pemesanan.
-     */
     public function index()
     {
         $payments = Payment::with('booking')
@@ -34,21 +31,28 @@ class OperationsController extends Controller
         ));
     }
 
-    /**
-     * Melihat bukti pembayaran dari penyimpanan private.
-     * Rute wajib dilindungi middleware auth dan admin.
-     */
     public function showPaymentProof(Payment $payment): BinaryFileResponse
     {
         abort_unless($payment->proof_path, 404);
 
-        $disk = Storage::disk('local');
+        $cleanPath = ltrim(
+            (string) preg_replace('#^(storage/|public/)#', '', $payment->proof_path),
+            '/'
+        );
 
-        abort_unless($disk->exists($payment->proof_path), 404);
+        $resolvedPath = null;
 
-        $path = $disk->path($payment->proof_path);
+        foreach (['local', 'public'] as $diskName) {
+            $disk = Storage::disk($diskName);
+            if ($disk->exists($cleanPath)) {
+                $resolvedPath = $disk->path($cleanPath);
+                break;
+            }
+        }
 
-        $mimeType = mime_content_type($path);
+        abort_unless($resolvedPath && is_file($resolvedPath), 404);
+
+        $mimeType = mime_content_type($resolvedPath);
 
         abort_unless(
             in_array($mimeType, [
@@ -59,7 +63,7 @@ class OperationsController extends Controller
             404
         );
 
-        return response()->file($path, [
+        return response()->file($resolvedPath, [
             'Content-Type' => $mimeType,
             'X-Content-Type-Options' => 'nosniff',
             'Content-Security-Policy' => "default-src 'none'; sandbox",
@@ -67,9 +71,6 @@ class OperationsController extends Controller
         ]);
     }
 
-    /**
-     * Memverifikasi atau menolak pembayaran.
-     */
     public function updatePaymentStatus(
         Request $request,
         Payment $payment
@@ -85,7 +86,6 @@ class OperationsController extends Controller
             $payment,
             $validated
         ) {
-            // Ambil booking ID untuk menentukan urutan lock.
             $bookingId = Payment::whereKey($payment->id)
                 ->value('booking_id');
 
@@ -93,7 +93,6 @@ class OperationsController extends Controller
                 abort(404);
             }
 
-            // Urutan lock konsisten: Booking kemudian Payment.
             $booking = Booking::whereKey($bookingId)
                 ->lockForUpdate()
                 ->firstOrFail();
@@ -177,9 +176,6 @@ class OperationsController extends Controller
             ->with('whatsapp_message', $whatsappMessage);
     }
 
-    /**
-     * Memperbarui status perjalanan.
-     */
     public function updateTripStatus(
         Request $request,
         Booking $booking
@@ -219,3 +215,4 @@ class OperationsController extends Controller
         );
     }
 }
+

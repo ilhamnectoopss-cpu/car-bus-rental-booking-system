@@ -11,10 +11,8 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        // Statistik kendaraan
         $totalVehicles = Vehicle::count();
 
-        // Statistik pemesanan
         $totalBookings = Booking::count();
 
         $pendingBookings = Booking::where(
@@ -27,13 +25,11 @@ class DashboardController extends Controller
             'confirmed'
         )->count();
 
-        // Statistik pembayaran
         $pendingPayments = Payment::where(
             'status',
             'pending'
         )->count();
 
-        // Total pembayaran yang sudah diverifikasi
         $totalRevenue = Payment::where(
             'status',
             'verified'
@@ -49,3 +45,4 @@ class DashboardController extends Controller
         ));
     }
 }
+
