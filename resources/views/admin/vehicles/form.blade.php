@@ -192,7 +192,6 @@
             <label for="status">Status Kendaraan *</label>
             <select name="status" id="status" required>
                 <option value="available" @selected(old('status', $vehicle->status ?? 'available') === 'available')>Tersedia</option>
-                <option value="rented" @selected(old('status', $vehicle->status) === 'rented')>Disewa</option>
                 <option value="maintenance" @selected(old('status', $vehicle->status) === 'maintenance')>Perawatan</option>
                 <option value="unavailable" @selected(old('status', $vehicle->status) === 'unavailable')>Tidak Tersedia</option>
             </select>
@@ -215,5 +214,3 @@
 </div>
 </body>
 </html>
-
-

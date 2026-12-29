@@ -73,7 +73,8 @@ class BookingController extends Controller
 
         $bookedSeatsBySchedule = BookingSeat::whereIn('schedule_id', $schedules->pluck('id'))
             ->whereHas('booking', function ($query) {
-                $query->whereIn('booking_status', ['pending', 'confirmed']);
+                $query->whereIn('booking_status', ['pending', 'confirmed'])
+                    ->where('trip_status', '!=', 'cancelled');
             })
             ->get()
             ->groupBy('schedule_id')
@@ -217,13 +218,22 @@ class BookingController extends Controller
                     ]);
                 }
 
+                // Hapus baris booking_seats lama yang berasal dari booking batal/kedaluwarsa agar kursi bisa dipakai ulang
+                BookingSeat::where('schedule_id', $schedule->id)
+                    ->whereIn('seat_id', $seatIds)
+                    ->whereHas('booking', function ($query) {
+                        $query->whereIn('booking_status', ['cancelled', 'expired'])
+                            ->orWhere('trip_status', 'cancelled');
+                    })
+                    ->delete();
+
                 $alreadyBooked = BookingSeat::where('schedule_id', $schedule->id)
                     ->whereIn('seat_id', $seatIds)
                     ->whereHas('booking', function ($query) {
                         $query->whereIn('booking_status', [
                             'pending',
                             'confirmed',
-                        ]);
+                        ])->where('trip_status', '!=', 'cancelled');
                     })
                     ->exists();
 
@@ -250,6 +260,7 @@ class BookingController extends Controller
                         'pending',
                         'confirmed',
                     ])
+                    ->where('trip_status', '!=', 'cancelled')
                     ->whereDate('rental_start_date', '<=', $endDate->toDateString())
                     ->whereDate(
                         DB::raw('COALESCE(rental_end_date, rental_start_date)'),

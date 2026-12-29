@@ -161,6 +161,7 @@
             <a href="{{ route('admin.operations.index') }}" class="active">Operasional</a>
             <a href="{{ route('admin.vehicles.index') }}">Kendaraan</a>
             <a href="{{ route('admin.schedules.index') }}">Jadwal &amp; Kursi</a>
+            <a href="{{ route('admin.routes.index') }}">Rute</a>
             <a href="{{ route('admin.reports.index') }}">Laporan</a>
             <a href="{{ route('admin.whatsapp-templates.index') }}">Template WA</a>
         </div>
@@ -290,22 +291,22 @@
         <tbody>
             @forelse ($bookings as $booking)
                 @php
+                    $bookingStatusOptions = [
+                        'pending' => 'Menunggu',
+                        'confirmed' => 'Dikonfirmasi',
+                        'cancelled' => 'Dibatalkan',
+                        'expired' => 'Kedaluwarsa',
+                    ];
                     $tripOptions = [
                         'not_started' => 'Belum Mulai',
                         'ongoing' => 'Sedang Berjalan',
                         'completed' => 'Selesai',
                         'cancelled' => 'Dibatalkan',
                     ];
-                    $bookingStatusLabels = [
-                        'confirmed' => 'Dikonfirmasi',
-                        'pending' => 'Menunggu',
-                        'cancelled' => 'Dibatalkan',
-                    ];
                     $serviceTypeLabels = [
                         'car' => 'Mobil',
                         'bus' => 'Bus',
                     ];
-                    $bookingStatusText = $bookingStatusLabels[strtolower((string) $booking->booking_status)] ?? ucfirst((string) $booking->booking_status);
                     $serviceTypeText = $serviceTypeLabels[strtolower((string) $booking->service_type)] ?? strtoupper((string) $booking->service_type);
                 @endphp
                 <tr>
@@ -321,7 +322,20 @@
                         {{ \Illuminate\Support\Carbon::parse($booking->rental_end_date)->format('d-m-Y') }}
                     </td>
                     <td>Rp {{ number_format((float) $booking->total_amount, 0, ',', '.') }}</td>
-                    <td>{{ $bookingStatusText }}</td>
+                    <td>
+                        <form action="{{ route('admin.bookings.update-status', $booking) }}" method="POST" class="inline-form">
+                            @csrf
+                            @method('PATCH')
+                            <select name="booking_status" required>
+                                @foreach ($bookingStatusOptions as $statusValue => $statusLabel)
+                                    <option value="{{ $statusValue }}" @selected($booking->booking_status === $statusValue)>
+                                        {{ $statusLabel }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <button type="submit" class="btn btn-secondary">Ubah</button>
+                        </form>
+                    </td>
                     <td>
                         <form action="{{ route('admin.bookings.update-trip-status', $booking) }}" method="POST" class="inline-form">
                             @csrf
@@ -359,5 +373,3 @@
 </script>
 </body>
 </html>
-
-

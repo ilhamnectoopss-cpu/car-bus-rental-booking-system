@@ -224,7 +224,7 @@
             <label for="status">Status Jadwal *</label>
             <select name="status" id="status" required>
                 <option value="scheduled" @selected(old('status', $schedule->status ?? 'scheduled') === 'scheduled')>Terjadwal</option>
-                <option value="departed" @selected(old('status', $schedule->status) === 'departed')>Berangkat</option>
+                <option value="ongoing" @selected(old('status', $schedule->status) === 'ongoing')>Berlangsung</option>
                 <option value="completed" @selected(old('status', $schedule->status) === 'completed')>Selesai</option>
                 <option value="cancelled" @selected(old('status', $schedule->status) === 'cancelled')>Dibatalkan</option>
             </select>
@@ -304,4 +304,3 @@
 </div>
 </body>
 </html>
-

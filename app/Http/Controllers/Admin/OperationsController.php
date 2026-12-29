@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\BookingSeat;
 use App\Models\Payment;
 use App\Models\WhatsappTemplate;
 use Illuminate\Http\Request;
@@ -176,6 +177,36 @@ class OperationsController extends Controller
             ->with('whatsapp_message', $whatsappMessage);
     }
 
+    public function updateBookingStatus(
+        Request $request,
+        Booking $booking
+    ) {
+        $validated = $request->validate([
+            'booking_status' => [
+                'required',
+                Rule::in(['pending', 'confirmed', 'cancelled', 'expired']),
+            ],
+        ]);
+
+        DB::transaction(function () use ($booking, $validated) {
+            $lockedBooking = Booking::whereKey($booking->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $newStatus = $validated['booking_status'];
+            $updateData = ['booking_status' => $newStatus];
+
+            if (in_array($newStatus, ['cancelled', 'expired'], true)) {
+                $updateData['trip_status'] = 'cancelled';
+                BookingSeat::where('booking_id', $lockedBooking->id)->delete();
+            }
+
+            $lockedBooking->update($updateData);
+        });
+
+        return back()->with('success', 'Status pemesanan berhasil diperbarui.');
+    }
+
     public function updateTripStatus(
         Request $request,
         Booking $booking
@@ -200,13 +231,17 @@ class OperationsController extends Controller
             if ($lockedBooking->booking_status !== 'confirmed') {
                 throw ValidationException::withMessages([
                     'trip_status' =>
-                        'Status perjalanan hanya dapat diubah untuk booking yang sudah confirmed.',
+                        'Status perjalanan hanya dapat diubah untuk booking yang sudah dikonfirmasi.',
                 ]);
             }
 
             $lockedBooking->update([
                 'trip_status' => $validated['trip_status'],
             ]);
+
+            if ($validated['trip_status'] === 'cancelled') {
+                BookingSeat::where('booking_id', $lockedBooking->id)->delete();
+            }
         });
 
         return back()->with(
@@ -215,4 +250,3 @@ class OperationsController extends Controller
         );
     }
 }
-

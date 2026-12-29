@@ -148,16 +148,6 @@
             background: #e5e7eb;
             color: #1f2937;
         }
-        .footer-nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 24px;
-            padding-top: 16px;
-            border-top: 1px solid #e5e7eb;
-        }
         @media print {
             .no-print {
                 display: none !important;
@@ -182,8 +172,8 @@
             <p>Verifikasi menggunakan kode booking dan nomor WhatsApp aktif.</p>
         </div>
         <div class="nav-actions">
-            <a href="{{ route('customer.home') }}" class="btn btn-light">&larr; Kembali ke Pemesanan</a>
-            <a href="{{ route('admin.login') }}" class="btn btn-primary">Selanjutnya: Portal Admin &rarr;</a>
+            <a href="{{ route('customer.home') }}" class="btn btn-light">Kembali ke Pemesanan</a>
+            <a href="{{ route('admin.login') }}" class="btn btn-primary">Selanjutnya: Portal Admin</a>
         </div>
     </div>
 
@@ -209,17 +199,68 @@
         $bookingDetail = session('booking_detail');
         $waMessage = session('whatsapp_message');
         $activeCode = old('booking_code', $bookingDetail['booking_code'] ?? ($bookingData['booking_code'] ?? ($prefillCode ?? '')));
+
+        $serviceLabels = [
+            'car' => 'Mobil',
+            'bus' => 'Bus',
+        ];
+        $bookingTypeLabels = [
+            'daily_rental' => 'Sewa Harian',
+            'bus_seat' => 'Tiket Kursi Bus',
+        ];
+        $bookingStatusLabels = [
+            'pending' => 'Menunggu Konfirmasi',
+            'confirmed' => 'Dikonfirmasi',
+            'cancelled' => 'Dibatalkan',
+            'expired' => 'Kedaluwarsa',
+        ];
+        $tripStatusLabels = [
+            'not_started' => 'Belum Mulai',
+            'ongoing' => 'Sedang Berjalan',
+            'completed' => 'Selesai',
+            'cancelled' => 'Dibatalkan',
+        ];
+        $paymentMethodLabels = [
+            'transfer_bank' => 'Transfer Bank',
+            'bank_transfer' => 'Transfer Bank',
+            'cash' => 'Tunai',
+            'qris' => 'QRIS',
+            'e_wallet' => 'E-Wallet',
+        ];
+        $paymentStatusLabels = [
+            'pending' => 'Menunggu',
+            'verified' => 'Terverifikasi',
+            'rejected' => 'Ditolak',
+            'refunded' => 'Dikembalikan',
+        ];
+
+        $formatDateId = function ($value, string $format = 'd-m-Y', string $fallback = '-'): string {
+            if (empty($value)) {
+                return $fallback;
+            }
+            try {
+                return \Illuminate\Support\Carbon::parse($value)->timezone(config('app.timezone', 'Asia/Jakarta'))->format($format);
+            } catch (\Throwable $e) {
+                return (string) $value;
+            }
+        };
     @endphp
 
     @if ($bookingData)
+        @php
+            $newServiceKey = strtolower((string) ($bookingData['service_type'] ?? ''));
+            $newBookingStatusKey = strtolower((string) ($bookingData['booking_status'] ?? ''));
+            $newStartDate = $formatDateId($bookingData['rental_start_date'] ?? null);
+            $newEndDate = $formatDateId($bookingData['rental_end_date'] ?? null);
+        @endphp
         <div class="box">
             <h3 style="margin-top:0;">Ringkasan Pemesanan Baru</h3>
             <div><strong>Kode Booking:</strong> {{ $bookingData['booking_code'] }}</div>
             <div><strong>Nama Pelanggan:</strong> {{ $bookingData['customer_name'] }}</div>
-            <div><strong>Layanan / Kendaraan:</strong> {{ strtoupper($bookingData['service_type']) }} - {{ $bookingData['vehicle']['name'] ?? '-' }}</div>
-            <div><strong>Tanggal:</strong> {{ $bookingData['rental_start_date'] }} s/d {{ $bookingData['rental_end_date'] }}</div>
+            <div><strong>Layanan / Kendaraan:</strong> {{ $serviceLabels[$newServiceKey] ?? ucfirst($newServiceKey) }} - {{ $bookingData['vehicle']['name'] ?? '-' }}</div>
+            <div><strong>Tanggal:</strong> {{ $newStartDate }} s/d {{ $newEndDate }}</div>
             <div><strong>Total Tagihan:</strong> Rp {{ number_format((float) $bookingData['total_amount'], 0, ',', '.') }}</div>
-            <div><strong>Status Pemesanan:</strong> {{ $bookingData['booking_status'] }}</div>
+            <div><strong>Status Pemesanan:</strong> {{ $bookingStatusLabels[$newBookingStatusKey] ?? ucfirst($newBookingStatusKey) }}</div>
             @if ($waMessage)
                 <div class="wa-box">
                     <strong>Informasi / Notifikasi WhatsApp:</strong>
@@ -249,6 +290,35 @@
     </div>
 
     @if ($bookingDetail)
+        @php
+            $detailServiceKey = strtolower((string) ($bookingDetail['service_type'] ?? ''));
+            $detailBookingTypeKey = strtolower((string) ($bookingDetail['booking_type'] ?? ''));
+            $detailVehicleTypeKey = strtolower((string) ($bookingDetail['vehicle']['type'] ?? ''));
+            $detailBookingStatusKey = strtolower((string) ($bookingDetail['booking_status'] ?? ''));
+            $detailTripStatusKey = strtolower((string) ($bookingDetail['trip_status'] ?? ''));
+            $detailStartDate = $formatDateId($bookingDetail['rental_start_date'] ?? null);
+            $detailEndDate = $formatDateId($bookingDetail['rental_end_date'] ?? null);
+            $detailDepartureAt = !empty($bookingDetail['schedule']['departure_at'] ?? null)
+                ? $formatDateId($bookingDetail['schedule']['departure_at'], 'd-m-Y H:i')
+                : null;
+
+            $seatNumbers = [];
+            if (!empty($bookingDetail['booking_seats']) && is_iterable($bookingDetail['booking_seats'])) {
+                foreach ($bookingDetail['booking_seats'] as $bs) {
+                    $num = $bs['seat']['seat_number'] ?? ($bs['seat_number'] ?? null);
+                    if ($num) {
+                        $seatNumbers[] = $num;
+                    }
+                }
+            } elseif (!empty($bookingDetail['seats']) && is_iterable($bookingDetail['seats'])) {
+                foreach ($bookingDetail['seats'] as $seat) {
+                    $num = is_array($seat) ? ($seat['seat_number'] ?? null) : ($seat->seat_number ?? null);
+                    if ($num) {
+                        $seatNumbers[] = $num;
+                    }
+                }
+            }
+        @endphp
         <div class="box" id="digitalReceipt">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                 <h3 style="margin:0;">Bukti Pemesanan / Invoice / Tiket Digital</h3>
@@ -260,22 +330,25 @@
                 <div>
                     <div><strong>Kode Booking:</strong> {{ $bookingDetail['booking_code'] }}</div>
                     <div><strong>Nama Pelanggan:</strong> {{ $bookingDetail['customer_name'] }}</div>
-                    <div><strong>Jenis Layanan:</strong> {{ $bookingDetail['service_type'] }} ({{ $bookingDetail['booking_type'] }})</div>
-                    <div><strong>Kendaraan:</strong> {{ $bookingDetail['vehicle']['name'] ?? '-' }} ({{ $bookingDetail['vehicle']['type'] ?? '-' }})</div>
+                    <div><strong>Jenis Layanan:</strong> {{ $serviceLabels[$detailServiceKey] ?? ucfirst($detailServiceKey) }} &mdash; {{ $bookingTypeLabels[$detailBookingTypeKey] ?? ucwords(str_replace('_', ' ', $detailBookingTypeKey)) }}</div>
+                    <div><strong>Kendaraan:</strong> {{ $bookingDetail['vehicle']['name'] ?? '-' }} ({{ $serviceLabels[$detailVehicleTypeKey] ?? ucfirst($detailVehicleTypeKey) }})</div>
                     @if (!empty($bookingDetail['route']))
-                        <div><strong>Rute:</strong> {{ $bookingDetail['route']['origin'] ?? '' }} - {{ $bookingDetail['route']['destination'] ?? '' }}</div>
+                        <div><strong>Rute:</strong> {{ $bookingDetail['route']['origin'] ?? '-' }} &rarr; {{ $bookingDetail['route']['destination'] ?? '-' }}</div>
                     @endif
-                    @if (!empty($bookingDetail['schedule']))
-                        <div><strong>Jadwal Keberangkatan:</strong> {{ $bookingDetail['schedule']['departure_at'] }}</div>
+                    @if ($detailDepartureAt)
+                        <div><strong>Jadwal Keberangkatan:</strong> {{ $detailDepartureAt }}</div>
+                    @endif
+                    @if (!empty($seatNumbers))
+                        <div><strong>Nomor Kursi:</strong> {{ implode(', ', $seatNumbers) }}</div>
                     @endif
                 </div>
                 <div>
-                    <div><strong>Tanggal Sewa / Berangkat:</strong> {{ $bookingDetail['rental_start_date'] }} s/d {{ $bookingDetail['rental_end_date'] }}</div>
+                    <div><strong>Tanggal Sewa / Berangkat:</strong> {{ $detailStartDate }} s/d {{ $detailEndDate }}</div>
                     <div><strong>Lokasi Jemput / Tujuan:</strong> {{ $bookingDetail['pickup_location'] ?? '-' }} / {{ $bookingDetail['dropoff_location'] ?? '-' }}</div>
                     <div><strong>Jumlah Penumpang / Kursi:</strong> {{ $bookingDetail['total_passengers'] }}</div>
                     <div><strong>Total Pembayaran:</strong> Rp {{ number_format((float) $bookingDetail['total_amount'], 0, ',', '.') }}</div>
-                    <div><strong>Status Pemesanan:</strong> {{ strtoupper($bookingDetail['booking_status']) }}</div>
-                    <div><strong>Status Perjalanan:</strong> {{ strtoupper($bookingDetail['trip_status']) }}</div>
+                    <div><strong>Status Pemesanan:</strong> {{ $bookingStatusLabels[$detailBookingStatusKey] ?? ucfirst($detailBookingStatusKey) }}</div>
+                    <div><strong>Status Perjalanan:</strong> {{ $tripStatusLabels[$detailTripStatusKey] ?? ucfirst($detailTripStatusKey) }}</div>
                 </div>
             </div>
 
@@ -293,12 +366,16 @@
                     </thead>
                     <tbody>
                         @foreach ($bookingDetail['payments'] as $payment)
+                            @php
+                                $methodKey = strtolower((string) ($payment['payment_method'] ?? ''));
+                                $payStatusKey = strtolower((string) ($payment['status'] ?? ''));
+                            @endphp
                             <tr>
-                                <td>{{ $payment['payment_method'] }}</td>
+                                <td>{{ $paymentMethodLabels[$methodKey] ?? ucwords(str_replace('_', ' ', $methodKey)) }}</td>
                                 <td>Rp {{ number_format((float) $payment['amount'], 0, ',', '.') }}</td>
-                                <td>{{ strtoupper($payment['status']) }}</td>
-                                <td>{{ $payment['paid_at'] ?? '-' }}</td>
-                                <td>{{ $payment['verified_at'] ?? '-' }}</td>
+                                <td>{{ $paymentStatusLabels[$payStatusKey] ?? ucfirst($payStatusKey) }}</td>
+                                <td>{{ $formatDateId($payment['paid_at'] ?? null, 'd-m-Y H:i') }}</td>
+                                <td>{{ $formatDateId($payment['verified_at'] ?? null, 'd-m-Y H:i') }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -337,11 +414,6 @@
             </div>
         @endif
     @endif
-
-    <div class="footer-nav no-print">
-        <a href="{{ route('customer.home') }}" class="btn btn-light">&larr; Kembali ke Form Pemesanan</a>
-        <a href="{{ route('admin.login') }}" class="btn btn-primary">Selanjutnya: Login Admin &rarr;</a>
-    </div>
 </div>
 
 <script>
@@ -363,6 +435,3 @@
 </script>
 </body>
 </html>
-```[cite: 13]
-
-Dengan ini seluruh file view yang dikirimkan sudah dirapikan satu per satu. Apakah masih ada file view lain yang ingin kamu periksa atau lanjutkan?

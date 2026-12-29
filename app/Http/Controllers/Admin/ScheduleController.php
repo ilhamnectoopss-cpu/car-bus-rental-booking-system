@@ -42,7 +42,7 @@ class ScheduleController extends Controller
             'departure_at' => ['required', 'date'],
             'arrival_at' => ['nullable', 'date', 'after:departure_at'],
             'price' => ['required', 'numeric', 'min:0'],
-            'status' => ['required', Rule::in(['scheduled', 'departed', 'completed', 'cancelled'])],
+            'status' => ['required', Rule::in(['scheduled', 'ongoing', 'completed', 'cancelled'])],
         ]);
 
         $vehicle = Vehicle::findOrFail($validated['vehicle_id']);
@@ -81,7 +81,7 @@ class ScheduleController extends Controller
             'departure_at' => ['required', 'date'],
             'arrival_at' => ['nullable', 'date', 'after:departure_at'],
             'price' => ['required', 'numeric', 'min:0'],
-            'status' => ['required', Rule::in(['scheduled', 'departed', 'completed', 'cancelled'])],
+            'status' => ['required', Rule::in(['scheduled', 'ongoing', 'completed', 'cancelled'])],
         ]);
 
         $vehicle = Vehicle::findOrFail($validated['vehicle_id']);
@@ -151,4 +151,3 @@ class ScheduleController extends Controller
         return back()->with('success', 'Nomor kursi bus berhasil dihapus.');
     }
 }
-

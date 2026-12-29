@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pemesanan Kendaraan - Rent-in Car &amp; Bus</title>
+    <title>Pemesanan Kendaraan (Mobil &amp; Bus) - Rent-in</title>
     <style>
         html {
             font-size: 16px;
@@ -34,9 +34,9 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 12px;
+            padding-bottom: 16px;
             margin-bottom: 20px;
             border-bottom: 1px solid #e5e7eb;
-            padding-bottom: 16px;
         }
         .top-bar h1 {
             margin: 0;
@@ -56,22 +56,45 @@
         }
         .grid-2 {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
             gap: 16px;
         }
-        .card {
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
+            margin-top: 10px;
+        }
+        .vehicle-card {
             border: 1px solid #e5e7eb;
             border-radius: 8px;
-            padding: 14px;
-            background: #ffffff;
+            padding: 12px;
+            background: #f9fafb;
         }
-        .card img {
+        .vehicle-card img {
             width: 100%;
-            height: 150px;
+            height: 140px;
             object-fit: cover;
             border-radius: 6px;
             margin-bottom: 10px;
-            background: #f3f4f6;
+            background: #e5e7eb;
+        }
+        .vehicle-card h4 {
+            margin: 0 0 4px;
+            font-size: 15px;
+            color: #111827;
+        }
+        .vehicle-meta {
+            font-size: 12px;
+            color: #4b5563;
+            margin-bottom: 6px;
+        }
+        .box {
+            border: 1px solid #e5e7eb;
+            background: #ffffff;
+            padding: 18px;
+            border-radius: 8px;
+            margin-top: 18px;
         }
         .form-group {
             margin-bottom: 14px;
@@ -89,7 +112,7 @@
             border-radius: 4px;
             font-size: 13px;
         }
-        .seats-box {
+        .seat-grid {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
@@ -99,17 +122,33 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 10px;
-            border: 1px solid #94a3b8;
+            padding: 7px 11px;
+            border: 1px solid #cbd5e1;
             border-radius: 5px;
             background: #ffffff;
             font-size: 13px;
             font-weight: normal;
+            cursor: pointer;
+        }
+        .seat-item input[type="checkbox"] {
+            width: auto;
+            margin: 0;
         }
         .seat-item.booked {
-            background: #fef2f2;
-            border-color: #f87171;
+            background: #fee2e2;
+            border-color: #fca5a5;
             color: #991b1b;
+            cursor: not-allowed;
+            opacity: 0.75;
+        }
+        .summary-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e3a8a;
+            padding: 14px;
+            border-radius: 6px;
+            margin-top: 14px;
+            font-size: 13px;
         }
         .alert-error {
             background: #fef2f2;
@@ -118,15 +157,6 @@
             padding: 10px 12px;
             border-radius: 6px;
             margin-bottom: 16px;
-            font-size: 13px;
-        }
-        .summary-box {
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            color: #1e3a8a;
-            padding: 14px;
-            border-radius: 6px;
-            margin: 16px 0;
             font-size: 13px;
         }
         .btn {
@@ -147,23 +177,7 @@
             background: #e5e7eb;
             color: #1f2937;
         }
-        .footer-nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 20px;
-            padding-top: 16px;
-            border-top: 1px solid #e5e7eb;
-        }
-        .right-actions {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-        .hidden {
+        .hidden-section {
             display: none;
         }
     </style>
@@ -172,19 +186,19 @@
 <div class="container">
     <div class="top-bar">
         <div>
-            <h1>Pemesanan Mobil &amp; Bus</h1>
-            <p>Pesan langsung tanpa registrasi atau login akun.</p>
+            <h1>Pemesanan Rental Mobil &amp; Tiket Bus</h1>
+            <p>Pesan langsung tanpa registrasi atau login akun. Simpan kode booking untuk cek status dan pembayaran.</p>
         </div>
         <div class="nav-actions">
-            <a href="{{ route('customer.home') }}" class="btn btn-light">&larr; Awal</a>
-            <a href="{{ route('bookings.check.form') }}" class="btn btn-primary">Selanjutnya: Cek Status &amp; Bayar &rarr;</a>
+            <a href="{{ route('bookings.check.form') }}" class="btn btn-light">Cek Pemesanan &amp; Bayar</a>
+            <a href="{{ route('admin.login') }}" class="btn btn-primary">Portal Admin</a>
         </div>
     </div>
 
     @if ($errors->any())
         <div class="alert-error">
-            <strong>Periksa kembali input Anda:</strong>
-            <ul style="margin:6px 0 0 18px;">
+            <strong>Periksa kembali isian formulir Anda:</strong>
+            <ul style="margin: 6px 0 0 18px;">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
@@ -192,68 +206,133 @@
         </div>
     @endif
 
-    <h3 style="margin:0 0 10px;">Daftar Kendaraan Tersedia</h3>
-    <div class="grid-2" style="margin-bottom: 24px;">
-        @foreach ($cars as $car)
-            <div class="card">
-                @if ($car->photo_path)
-                    <img src="{{ Storage::url($car->photo_path) }}" alt="{{ $car->name }}">
-                @endif
-                <strong>{{ $car->name }}</strong> (Mobil)
-                <div>Kapasitas: {{ $car->capacity }} orang</div>
-                <div>Tarif / Hari: Rp {{ number_format((float) $car->price_per_day, 0, ',', '.') }}</div>
-                @if ($car->facilities)
-                    <div>Fasilitas: {{ $car->facilities }}</div>
+    <div class="box">
+        <h3 style="margin-top: 0;">Armada Tersedia</h3>
+        <div class="grid-2">
+            <div>
+                <h4 style="margin: 0 0 6px;">Mobil (Sewa Harian)</h4>
+                @if ($cars->isEmpty())
+                    <p style="color: #4b5563; margin: 0;">Belum ada mobil tersedia saat ini.</p>
+                @else
+                    <div class="catalog-grid">
+                        @foreach ($cars as $car)
+                            <div class="vehicle-card">
+                                @if (!empty($car->photo))
+                                    <img src="{{ asset('storage/' . ltrim($car->photo, '/')) }}" alt="{{ $car->name }}">
+                                @endif
+                                <h4>{{ $car->name }}</h4>
+                                <div class="vehicle-meta">
+                                    Kapasitas: {{ $car->capacity }} orang &bull; Plat: {{ $car->plate_number }}<br>
+                                    <strong>Rp {{ number_format((float) $car->price_per_day, 0, ',', '.') }} / hari</strong>
+                                </div>
+                                @if (!empty($car->description))
+                                    <div style="font-size: 12px; color: #374151;">{{ $car->description }}</div>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
                 @endif
             </div>
-        @endforeach
 
-        @foreach ($buses as $bus)
-            <div class="card">
-                @if ($bus->photo_path)
-                    <img src="{{ Storage::url($bus->photo_path) }}" alt="{{ $bus->name }}">
-                @endif
-                <strong>{{ $bus->name }}</strong> (Bus)
-                <div>Kapasitas: {{ $bus->capacity }} kursi</div>
-                <div>Tarif Dasar / Hari: Rp {{ number_format((float) $bus->price_per_day, 0, ',', '.') }}</div>
-                @if ($bus->facilities)
-                    <div>Fasilitas: {{ $bus->facilities }}</div>
+            <div>
+                <h4 style="margin: 0 0 6px;">Bus (Tiket per Kursi &amp; Jadwal)</h4>
+                @if ($buses->isEmpty())
+                    <p style="color: #4b5563; margin: 0;">Belum ada bus tersedia saat ini.</p>
+                @else
+                    <div class="catalog-grid">
+                        @foreach ($buses as $bus)
+                            <div class="vehicle-card">
+                                @if (!empty($bus->photo))
+                                    <img src="{{ asset('storage/' . ltrim($bus->photo, '/')) }}" alt="{{ $bus->name }}">
+                                @endif
+                                <h4>{{ $bus->name }}</h4>
+                                <div class="vehicle-meta">
+                                    Kapasitas: {{ $bus->capacity }} kursi &bull; Plat: {{ $bus->plate_number }}<br>
+                                    Kursi aktif: {{ $bus->seats->count() }} kursi
+                                </div>
+                                @if (!empty($bus->description))
+                                    <div style="font-size: 12px; color: #374151;">{{ $bus->description }}</div>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
                 @endif
             </div>
-        @endforeach
+        </div>
     </div>
 
-    <form action="{{ route('bookings.store') }}" method="POST" id="bookingForm">
+    @php
+        $selectedService = old('service_type', 'car');
+        $oldVehicleId = (int) old('vehicle_id', 0);
+        $oldScheduleId = (int) old('schedule_id', 0);
+
+        $oldSeatIds = [];
+        foreach ((array) old('seat_ids', []) as $seatId) {
+            $oldSeatIds[] = (int) $seatId;
+        }
+
+        $busesPayload = [];
+        foreach ($buses as $bus) {
+            $seatsList = [];
+            foreach ($bus->seats as $seat) {
+                $seatsList[] = [
+                    'id' => $seat->id,
+                    'seat_number' => $seat->seat_number,
+                    'seat_type' => $seat->seat_type,
+                ];
+            }
+            $busesPayload[] = [
+                'id' => $bus->id,
+                'seats' => $seatsList,
+            ];
+        }
+    @endphp
+
+    <form action="{{ route('bookings.store') }}" method="POST" id="bookingForm" class="box">
         @csrf
+        <h3 style="margin-top: 0;">Formulir Pemesanan</h3>
 
         <div class="grid-2">
             <div class="form-group">
                 <label for="service_type">Jenis Layanan *</label>
                 <select name="service_type" id="service_type" required>
-                    <option value="car" @selected(old('service_type', 'car') === 'car')>Rental Mobil (Harian)</option>
-                    <option value="bus" @selected(old('service_type') === 'bus')>Tiket / Sewa Bus</option>
+                    <option value="car" @selected($selectedService === 'car')>Rental Mobil (Harian)</option>
+                    <option value="bus" @selected($selectedService === 'bus')>Tiket Bus (Pilih Kursi &amp; Jadwal)</option>
                 </select>
             </div>
 
-            <div class="form-group" id="carVehicleGroup">
+            <div class="form-group" id="carSelectWrapper">
                 <label for="car_vehicle_id">Pilih Mobil *</label>
-                <select id="car_vehicle_id" class="vehicle-selector" data-type="car">
+                <select id="car_vehicle_id" class="vehicle-selector" data-service="car">
                     <option value="">-- Pilih Mobil --</option>
                     @foreach ($cars as $car)
-                        <option value="{{ $car->id }}" data-price="{{ (float) $car->price_per_day }}" @selected(old('vehicle_id') == $car->id && old('service_type', 'car') === 'car')>
-                            {{ $car->name }} (Rp {{ number_format((float) $car->price_per_day, 0, ',', '.') }}/hari, Kap. {{ $car->capacity }})
+                        @php
+                            $isSelectedCar = $selectedService === 'car' && $oldVehicleId === (int) $car->id;
+                        @endphp
+                        <option
+                            value="{{ $car->id }}"
+                            data-price="{{ (float) $car->price_per_day }}"
+                            @selected($isSelectedCar)
+                        >
+                            {{ $car->name }} - Rp {{ number_format((float) $car->price_per_day, 0, ',', '.') }}/hari ({{ $car->capacity }} kursi)
                         </option>
                     @endforeach
                 </select>
             </div>
 
-            <div class="form-group hidden" id="busVehicleGroup">
+            <div class="form-group hidden-section" id="busSelectWrapper">
                 <label for="bus_vehicle_id">Pilih Bus *</label>
-                <select id="bus_vehicle_id" class="vehicle-selector" data-type="bus">
+                <select id="bus_vehicle_id" class="vehicle-selector" data-service="bus">
                     <option value="">-- Pilih Bus --</option>
                     @foreach ($buses as $bus)
-                        <option value="{{ $bus->id }}" @selected(old('vehicle_id') == $bus->id && old('service_type') === 'bus')>
-                            {{ $bus->name }} (Kapasitas {{ $bus->capacity }} kursi)
+                        @php
+                            $isSelectedBus = $selectedService === 'bus' && $oldVehicleId === (int) $bus->id;
+                        @endphp
+                        <option
+                            value="{{ $bus->id }}"
+                            @selected($isSelectedBus)
+                        >
+                            {{ $bus->name }} ({{ $bus->plate_number }}) - Kapasitas {{ $bus->capacity }}
                         </option>
                     @endforeach
                 </select>
@@ -262,35 +341,36 @@
 
         <input type="hidden" name="vehicle_id" id="vehicle_id" value="{{ old('vehicle_id') }}">
 
-        <div id="busFields" class="hidden">
+        <div id="busSection" class="hidden-section">
             <div class="form-group">
-                <label for="schedule_id">Pilih Jadwal &amp; Rute Keberangkatan Bus *</label>
+                <label for="schedule_id">Jadwal Keberangkatan Bus *</label>
                 <select name="schedule_id" id="schedule_id">
                     <option value="">-- Pilih Jadwal --</option>
                     @foreach ($schedules as $schedule)
                         @php
-                            $routeLabel = $schedule->route
-                                ? (($schedule->route->origin ?? '') . ' - ' . ($schedule->route->destination ?? ''))
-                                : 'Rute #' . $schedule->route_id;
+                            $origin = $schedule->route->origin ?? '-';
+                            $destination = $schedule->route->destination ?? '-';
+                            $depDate = optional($schedule->departure_at)->format('Y-m-d');
+                            $depLabel = optional($schedule->departure_at)->format('d-m-Y H:i');
+                            $isSelectedSchedule = $oldScheduleId === (int) $schedule->id;
                         @endphp
                         <option
                             value="{{ $schedule->id }}"
                             data-vehicle-id="{{ $schedule->vehicle_id }}"
-                            data-route-id="{{ $schedule->route_id }}"
                             data-price="{{ (float) $schedule->price }}"
-                            @selected(old('schedule_id') == $schedule->id)
+                            data-departure-date="{{ $depDate }}"
+                            @selected($isSelectedSchedule)
                         >
-                            {{ optional($schedule->vehicle)->name ?? 'Bus' }} | {{ $routeLabel }} | Berangkat: {{ optional($schedule->departure_at)->format('d/m/Y H:i') }} | Rp {{ number_format((float) $schedule->price, 0, ',', '.') }}/kursi
+                            {{ $origin }} - {{ $destination }} | {{ $schedule->vehicle->name ?? 'Bus' }} | {{ $depLabel }} | Rp {{ number_format((float) $schedule->price, 0, ',', '.') }}/kursi
                         </option>
                     @endforeach
                 </select>
             </div>
 
             <div class="form-group">
-                <label>Ketersediaan &amp; Pemilihan Nomor Kursi Bus *</label>
-                <p style="margin:0 0 6px; font-size:13px; color:#4b5563;">Kursi berwarna merah sudah dipesan pada jadwal yang dipilih.</p>
-                <div id="seatsContainer" class="seats-box">
-                    <span style="color:#6b7280; font-size:13px;">Pilih bus dan jadwal terlebih dahulu untuk melihat daftar kursi.</span>
+                <label>Ketersediaan &amp; Nomor Kursi Bus *</label>
+                <div id="seatContainer" class="seat-grid">
+                    <span style="color: #6b7280; font-size: 13px;">Pilih bus dan jadwal terlebih dahulu untuk melihat daftar kursi.</span>
                 </div>
             </div>
         </div>
@@ -298,28 +378,28 @@
         <div class="grid-2">
             <div class="form-group">
                 <label for="rental_start_date">Tanggal Mulai / Keberangkatan *</label>
-                <input type="date" name="rental_start_date" id="rental_start_date" value="{{ old('rental_start_date', date('Y-m-d')) }}" min="{{ date('Y-m-d') }}" required>
+                <input
+                    type="date"
+                    name="rental_start_date"
+                    id="rental_start_date"
+                    value="{{ old('rental_start_date', now()->toDateString()) }}"
+                    min="{{ now()->toDateString() }}"
+                    required
+                >
             </div>
 
-            <div class="form-group" id="endDateGroup">
-                <label for="rental_end_date">Tanggal Selesai (Khusus Mobil)</label>
-                <input type="date" name="rental_end_date" id="rental_end_date" value="{{ old('rental_end_date', date('Y-m-d')) }}" min="{{ date('Y-m-d') }}">
+            <div class="form-group" id="endDateWrapper">
+                <label for="rental_end_date">Tanggal Selesai Sewa</label>
+                <input
+                    type="date"
+                    name="rental_end_date"
+                    id="rental_end_date"
+                    value="{{ old('rental_end_date', now()->toDateString()) }}"
+                    min="{{ now()->toDateString() }}"
+                >
             </div>
         </div>
 
-        <div class="grid-2">
-            <div class="form-group">
-                <label for="pickup_location">Lokasi Penjemputan</label>
-                <input type="text" name="pickup_location" id="pickup_location" value="{{ old('pickup_location') }}" placeholder="Contoh: Terminal / Alamat Jemput">
-            </div>
-
-            <div class="form-group">
-                <label for="dropoff_location">Lokasi Tujuan / Pengembalian</label>
-                <input type="text" name="dropoff_location" id="dropoff_location" value="{{ old('dropoff_location') }}" placeholder="Contoh: Stasiun / Alamat Tujuan">
-            </div>
-        </div>
-
-        <h3 style="margin:18px 0 10px;">Data Pelanggan / Penumpang</h3>
         <div class="grid-2">
             <div class="form-group">
                 <label for="customer_name">Nama Lengkap *</label>
@@ -330,7 +410,9 @@
                 <label for="id_card_number">Nomor KTP / Identitas *</label>
                 <input type="text" name="id_card_number" id="id_card_number" value="{{ old('id_card_number') }}" required>
             </div>
+        </div>
 
+        <div class="grid-2">
             <div class="form-group">
                 <label for="whatsapp_number">Nomor WhatsApp Aktif *</label>
                 <input type="text" name="whatsapp_number" id="whatsapp_number" value="{{ old('whatsapp_number') }}" placeholder="Contoh: 081234567890" required>
@@ -342,104 +424,119 @@
             </div>
         </div>
 
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="pickup_location">Lokasi Penjemputan</label>
+                <input type="text" name="pickup_location" id="pickup_location" value="{{ old('pickup_location') }}">
+            </div>
+
+            <div class="form-group">
+                <label for="dropoff_location">Lokasi Tujuan / Pengembalian</label>
+                <input type="text" name="dropoff_location" id="dropoff_location" value="{{ old('dropoff_location') }}">
+            </div>
+        </div>
+
+        <div class="form-group" id="passengersWrapper">
+            <label for="total_passengers">Jumlah Penumpang</label>
+            <input type="number" name="total_passengers" id="total_passengers" value="{{ old('total_passengers', 1) }}" min="1">
+        </div>
+
         <div class="form-group">
             <label for="notes">Catatan Tambahan</label>
-            <textarea name="notes" id="notes" rows="2">{{ old('notes') }}</textarea>
+            <textarea name="notes" id="notes" rows="3">{{ old('notes') }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="captcha_answer">Verifikasi Keamanan: {{ $captchaQuestion }} *</label>
+            <input type="text" name="captcha_answer" id="captcha_answer" required autocomplete="off">
         </div>
 
         <div class="summary-box">
-            <strong>Estimasi Rincian Biaya:</strong>
-            <div id="costSummary" style="margin-top:4px;">Silakan lengkapi pilihan kendaraan, tanggal/jadwal, atau kursi.</div>
+            <strong>Estimasi Total Pembayaran:</strong>
+            <div id="estimatedTotalText" style="font-size: 16px; font-weight: bold; margin-top: 4px;">Rp 0</div>
         </div>
 
-        <div class="form-group">
-            <label for="captcha_answer">Verifikasi Anti-Bot: {{ $captchaQuestion }} *</label>
-            <input type="number" name="captcha_answer" id="captcha_answer" required style="max-width:220px;">
-        </div>
-
-        <div class="footer-nav">
-            <a href="{{ route('customer.home') }}" class="btn btn-light">&larr; Kembali ke Awal</a>
-            <div class="right-actions">
-                <button type="submit" class="btn btn-primary">Checkout &amp; Buat Kode Booking</button>
-                <a href="{{ route('bookings.check.form') }}" class="btn btn-light">Selanjutnya: Cek Status &rarr;</a>
-            </div>
+        <div style="margin-top: 18px;">
+            <button type="submit" class="btn btn-primary">Buat Pemesanan</button>
         </div>
     </form>
 </div>
 
 <script>
-    const busSeatsData = @json(
-        $buses->mapWithKeys(function ($bus) {
-            return [
-                $bus->id => $bus->seats->map(function ($seat) {
-                    return [
-                        'id' => $seat->id,
-                        'seat_number' => $seat->seat_number,
-                        'seat_type' => $seat->seat_type,
-                    ];
-                })->values(),
-            ];
-        })
-    );
-
+    const busesData = @json($busesPayload);
     const bookedSeatsBySchedule = @json($bookedSeatsBySchedule);
-    const oldSelectedSeats = @json(old('seat_ids', [])).map(Number);
+    const oldSeatIds = @json($oldSeatIds);
 
-    const serviceTypeEl = document.getElementById('service_type');
-    const carVehicleGroup = document.getElementById('carVehicleGroup');
-    const busVehicleGroup = document.getElementById('busVehicleGroup');
-    const carVehicleSelect = document.getElementById('car_vehicle_id');
-    const busVehicleSelect = document.getElementById('bus_vehicle_id');
+    const serviceSelect = document.getElementById('service_type');
+    const carWrapper = document.getElementById('carSelectWrapper');
+    const busWrapper = document.getElementById('busSelectWrapper');
+    const carSelect = document.getElementById('car_vehicle_id');
+    const busSelect = document.getElementById('bus_vehicle_id');
     const vehicleIdInput = document.getElementById('vehicle_id');
-    const busFields = document.getElementById('busFields');
-    const endDateGroup = document.getElementById('endDateGroup');
+    const busSection = document.getElementById('busSection');
     const scheduleSelect = document.getElementById('schedule_id');
-    const seatsContainer = document.getElementById('seatsContainer');
+    const seatContainer = document.getElementById('seatContainer');
     const startDateInput = document.getElementById('rental_start_date');
     const endDateInput = document.getElementById('rental_end_date');
-    const costSummary = document.getElementById('costSummary');
+    const endDateWrapper = document.getElementById('endDateWrapper');
+    const passengersInput = document.getElementById('total_passengers');
+    const passengersWrapper = document.getElementById('passengersWrapper');
+    const totalText = document.getElementById('estimatedTotalText');
 
     function formatRupiah(num) {
-        return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+        return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
     }
 
-    function filterSchedulesByBus(busId) {
-        Array.from(scheduleSelect.options).forEach((opt, idx) => {
-            if (idx === 0) return;
-            const matches = String(opt.dataset.vehicleId) === String(busId);
+    function filterSchedulesByBus() {
+        const selectedBusId = busSelect.value;
+        let hasSelectedStillVisible = false;
+
+        Array.from(scheduleSelect.options).forEach((opt) => {
+            if (!opt.value) return;
+            const matches = !selectedBusId || opt.dataset.vehicleId === selectedBusId;
             opt.hidden = !matches;
             if (!matches && opt.selected) {
                 opt.selected = false;
             }
+            if (matches && opt.selected) {
+                hasSelectedStillVisible = true;
+            }
         });
+
+        if (!hasSelectedStillVisible && scheduleSelect.value) {
+            const currentOpt = scheduleSelect.selectedOptions[0];
+            if (currentOpt && currentOpt.hidden) {
+                scheduleSelect.value = '';
+            }
+        }
     }
 
     function renderSeats() {
-        const type = serviceTypeEl.value;
-        if (type !== 'bus') return;
+        const service = serviceSelect.value;
+        if (service !== 'bus') return;
 
-        const busId = busVehicleSelect.value;
+        const busId = parseInt(busSelect.value, 10);
         const scheduleId = scheduleSelect.value;
+        const busObj = busesData.find((b) => b.id === busId);
 
-        if (!busId || !scheduleId) {
-            seatsContainer.innerHTML = '<span style="color:#6b7280; font-size:13px;">Pilih bus dan jadwal terlebih dahulu untuk melihat daftar kursi.</span>';
-            updateCostSummary();
+        if (!busObj || !busObj.seats || busObj.seats.length === 0) {
+            seatContainer.innerHTML = '<span style="color: #6b7280; font-size: 13px;">Pilih bus yang memiliki kursi aktif terlebih dahulu.</span>';
+            calculateTotal();
             return;
         }
 
-        const seats = busSeatsData[busId] || [];
-        const bookedIds = (bookedSeatsBySchedule[scheduleId] || []).map(Number);
-
-        if (seats.length === 0) {
-            seatsContainer.innerHTML = '<span style="color:#6b7280; font-size:13px;">Belum ada kursi aktif pada bus ini.</span>';
-            updateCostSummary();
+        if (!scheduleId) {
+            seatContainer.innerHTML = '<span style="color: #6b7280; font-size: 13px;">Pilih jadwal keberangkatan untuk melihat ketersediaan kursi.</span>';
+            calculateTotal();
             return;
         }
 
-        seatsContainer.innerHTML = '';
-        seats.forEach((seat) => {
-            const isBooked = bookedIds.includes(Number(seat.id));
-            const isChecked = !isBooked && oldSelectedSeats.includes(Number(seat.id));
+        const bookedIds = (bookedSeatsBySchedule[scheduleId] || []).map((id) => parseInt(id, 10));
+        seatContainer.innerHTML = '';
+
+        busObj.seats.forEach((seat) => {
+            const isBooked = bookedIds.includes(parseInt(seat.id, 10));
+            const isChecked = !isBooked && oldSeatIds.includes(parseInt(seat.id, 10));
 
             const label = document.createElement('label');
             label.className = 'seat-item' + (isBooked ? ' booked' : '');
@@ -450,90 +547,116 @@
             checkbox.value = seat.id;
             checkbox.disabled = isBooked;
             checkbox.checked = isChecked;
-            checkbox.style.width = 'auto';
-            checkbox.addEventListener('change', updateCostSummary);
+            checkbox.addEventListener('change', calculateTotal);
 
             const text = document.createElement('span');
-            text.textContent = seat.seat_number + (seat.seat_type ? ` (${seat.seat_type})` : '') + (isBooked ? ' - Terpesan' : '');
+            const typeLabel = seat.seat_type ? ` (${seat.seat_type})` : '';
+            text.textContent = seat.seat_number + typeLabel + (isBooked ? ' - Terpesan' : '');
 
             label.appendChild(checkbox);
             label.appendChild(text);
-            seatsContainer.appendChild(label);
+            seatContainer.appendChild(label);
         });
 
-        updateCostSummary();
+        calculateTotal();
     }
 
-    function updateCostSummary() {
-        const type = serviceTypeEl.value;
+    function calculateTotal() {
+        const service = serviceSelect.value;
+        let total = 0;
 
-        if (type === 'car') {
-            const selectedOpt = carVehicleSelect.options[carVehicleSelect.selectedIndex];
-            const pricePerDay = selectedOpt ? parseFloat(selectedOpt.dataset.price || 0) : 0;
-
-            if (!carVehicleSelect.value || !startDateInput.value) {
-                costSummary.textContent = 'Pilih mobil dan tanggal penyewaan untuk melihat estimasi biaya.';
-                return;
+        if (service === 'bus') {
+            const opt = scheduleSelect.selectedOptions[0];
+            const seatPrice = opt ? parseFloat(opt.dataset.price || 0) : 0;
+            const checkedSeats = seatContainer.querySelectorAll('input[name="seat_ids[]"]:checked').length;
+            if (checkedSeats > 0) {
+                passengersInput.value = checkedSeats;
             }
-
-            const start = new Date(startDateInput.value + 'T00:00:00');
-            const end = new Date((endDateInput.value || startDateInput.value) + 'T00:00:00');
-            const diffDays = Math.max(1, Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1);
-            const total = pricePerDay * diffDays;
-
-            costSummary.textContent = `${diffDays} hari × ${formatRupiah(pricePerDay)} = ${formatRupiah(total)}`;
+            total = seatPrice * checkedSeats;
         } else {
-            const selectedSched = scheduleSelect.options[scheduleSelect.selectedIndex];
-            const seatPrice = selectedSched && selectedSched.value ? parseFloat(selectedSched.dataset.price || 0) : 0;
-            const checkedSeats = seatsContainer.querySelectorAll('input[name="seat_ids[]"]:checked').length;
-            const total = seatPrice * checkedSeats;
-
-            costSummary.textContent = `${checkedSeats} kursi × ${formatRupiah(seatPrice)} = ${formatRupiah(total)}`;
+            const opt = carSelect.selectedOptions[0];
+            const dailyPrice = opt ? parseFloat(opt.dataset.price || 0) : 0;
+            let days = 1;
+            if (startDateInput.value) {
+                const start = new Date(startDateInput.value + 'T00:00:00');
+                const end = new Date((endDateInput.value || startDateInput.value) + 'T00:00:00');
+                if (!isNaN(start) && !isNaN(end) && end >= start) {
+                    days = Math.floor((end - start) / (1000 * 60 * 60 * 24)) + 1;
+                }
+            }
+            total = dailyPrice * days;
         }
+
+        totalText.textContent = formatRupiah(total);
     }
 
     function syncServiceMode() {
-        const type = serviceTypeEl.value;
-        if (type === 'bus') {
-            carVehicleGroup.classList.add('hidden');
-            busVehicleGroup.classList.remove('hidden');
-            busFields.classList.remove('hidden');
-            endDateGroup.classList.add('hidden');
-            vehicleIdInput.value = busVehicleSelect.value || '';
-            filterSchedulesByBus(busVehicleSelect.value);
+        const service = serviceSelect.value;
+        if (service === 'bus') {
+            carWrapper.classList.add('hidden-section');
+            busWrapper.classList.remove('hidden-section');
+            busSection.classList.remove('hidden-section');
+            endDateWrapper.classList.add('hidden-section');
+            passengersWrapper.classList.add('hidden-section');
+
+            carSelect.required = false;
+            busSelect.required = true;
+            scheduleSelect.required = true;
+            vehicleIdInput.value = busSelect.value;
+
+            filterSchedulesByBus();
             renderSeats();
         } else {
-            carVehicleGroup.classList.remove('hidden');
-            busVehicleGroup.classList.add('hidden');
-            busFields.classList.add('hidden');
-            endDateGroup.classList.remove('hidden');
-            vehicleIdInput.value = carVehicleSelect.value || '';
-            updateCostSummary();
+            carWrapper.classList.remove('hidden-section');
+            busWrapper.classList.add('hidden-section');
+            busSection.classList.add('hidden-section');
+            endDateWrapper.classList.remove('hidden-section');
+            passengersWrapper.classList.remove('hidden-section');
+
+            carSelect.required = true;
+            busSelect.required = false;
+            scheduleSelect.required = false;
+            vehicleIdInput.value = carSelect.value;
+
+            calculateTotal();
         }
     }
 
-    serviceTypeEl.addEventListener('change', syncServiceMode);
+    serviceSelect.addEventListener('change', syncServiceMode);
 
-    carVehicleSelect.addEventListener('change', function () {
-        vehicleIdInput.value = this.value;
-        updateCostSummary();
+    carSelect.addEventListener('change', function () {
+        if (serviceSelect.value === 'car') {
+            vehicleIdInput.value = this.value;
+        }
+        calculateTotal();
     });
 
-    busVehicleSelect.addEventListener('change', function () {
-        vehicleIdInput.value = this.value;
-        filterSchedulesByBus(this.value);
+    busSelect.addEventListener('change', function () {
+        if (serviceSelect.value === 'bus') {
+            vehicleIdInput.value = this.value;
+        }
+        filterSchedulesByBus();
         renderSeats();
     });
 
-    scheduleSelect.addEventListener('change', renderSeats);
+    scheduleSelect.addEventListener('change', function () {
+        const opt = this.selectedOptions[0];
+        if (opt && opt.dataset.departureDate) {
+            startDateInput.value = opt.dataset.departureDate;
+            endDateInput.value = opt.dataset.departureDate;
+        }
+        renderSeats();
+    });
+
     startDateInput.addEventListener('change', function () {
         if (endDateInput.value && endDateInput.value < this.value) {
             endDateInput.value = this.value;
         }
         endDateInput.min = this.value;
-        updateCostSummary();
+        calculateTotal();
     });
-    endDateInput.addEventListener('change', updateCostSummary);
+
+    endDateInput.addEventListener('change', calculateTotal);
 
     syncServiceMode();
 </script>
